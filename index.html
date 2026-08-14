@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Sort Master - เกมเรียงลำดับตัวเลข & ติวข้อสอบอัตนัย</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Kanit', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: radial-gradient(circle at top left, #0f172a, #020617);
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        .array-item {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .glow-active {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+        }
+        .glow-sorted {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-white">
+
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-sky-500/20">
+                    <i class="fa-solid fa-[#]"></i>
+                    <i class="fa-solid fa-[#]"></i>
+                    <i class="fa-solid fa-[#]"></i>
+                    <i class="fa-solid fa-arrow-down-short-wide"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-indigo-300">
+                        Bubble Sort Master
+                    </h1>
+                    <p class="text-xs text-slate-400">เกมเรียงตัวเลข & ติวเข้มข้อสอบอัตนัย</p>
+                </div>
+            </div>
+
+            <!-- Game Mode Selector -->
+            <div class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 text-xs md:text-sm font-medium">
+                <button id="mode-exam-btn" onclick="switchMode('exam')" class="px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 bg-sky-600 text-white shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>โหมดติวข้อสอบ (Dry Run)</span>
+                </button>
+                <button id="mode-arcade-btn" onclick="switchMode('arcade')" class="px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>โหมดเกมแข่งขัน (Arcade)</span>
+                </button>
+                <button id="mode-viz-btn" onclick="switchMode('viz')" class="px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Visualizer (Auto Run)</span>
+                </button>
+            </div>
+
+            <!-- Quick Action Stats / Audio -->
+            <div class="flex items-center space-x-3">
+                <button id="sound-btn" onclick="toggleSound()" class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition" title="เปิด/ปิด เสียง">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <button onclick="openGuideModal()" class="px-3 py-1.5 text-xs bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 rounded-lg transition flex items-center space-x-1.5 font-medium">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>สรุปสูตรสอบ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl w-full mx-auto p-4 md:p-6 grow flex flex-col gap-6">
+
+        <!-- Top Controls & Array Preset Bar -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 backdrop-blur-sm flex flex-wrap items-center justify-between gap-4">
+            <!-- Left: Preset Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-400 font-medium mr-1"><i class="fa-solid fa-list-ol mr-1"></i>ชุดข้อมูล:</span>
+                <button onclick="loadPreset([5, 1, 4, 2, 8])" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg border border-slate-700 font-mono transition">
+                    [5, 1, 4, 2, 8] (ชุดตัวอย่างข้อสอบ)
+                </button>
+                <button onclick="loadPreset([9, 7, 5, 3, 1])" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-rose-400 rounded-lg border border-slate-700 font-mono transition">
+                    [9, 7, 5, 3, 1] (Worst Case)
+                </button>
+                <button onclick="loadPreset([1, 2, 3, 4, 5])" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-lg border border-slate-700 font-mono transition">
+                    [1, 2, 3, 4, 5] (Best Case)
+                </button>
+                <button onclick="generateRandomArray()" class="px-3 py-1.5 text-xs bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 rounded-lg border border-indigo-500/30 font-medium transition flex items-center space-x-1">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>สุ่มชุดใหม่</span>
+                </button>
+            </div>
+
+            <!-- Right: Array Customizer Input -->
+            <div class="flex items-center space-x-2 w-full sm:w-auto">
+                <input type="text" id="custom-array-input" placeholder="ใส่เลขคั่นด้วยจุลภาค เช่น 4,2,7,1" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-mono w-full sm:w-56">
+                <button onclick="applyCustomArray()" class="px-3 py-1.5 text-xs bg-sky-600 hover:bg-sky-500 text-white rounded-lg transition font-medium shrink-0">
+                    ตั้งค่า
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Display Arena -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left 2 Cols: Array Cards Visualizer & Interactive Board -->
+            <div class="lg:col-span-2 flex flex-col gap-4">
+                
+                <!-- Status Banner -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+                    <div class="flex items-center space-x-4">
+                        <div class="px-3 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold uppercase tracking-wider">
+                            Pass (รอบที่): <span id="stat-pass" class="text-base text-white font-bold ml-1">1</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider">
+                            การสลับ (Swaps): <span id="stat-swaps" class="text-base text-white font-bold ml-1">0</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs font-semibold uppercase tracking-wider">
+                            Swapped Flag: <span id="stat-flag" class="text-base text-slate-300 font-bold ml-1">False</span>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-400 flex items-center space-x-1">
+                        <i class="fa-solid fa-clock text-slate-500"></i>
+                        <span>เปรียบเทียบแล้ว: <strong id="stat-comparisons" class="text-slate-200">0</strong> ครั้ง</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Visual Array Display Box -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-10 min-h-[320px] flex flex-col items-center justify-center relative overflow-hidden shadow-2xl">
+                    
+                    <!-- Background Grid Effect -->
+                    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+
+                    <!-- Array Container -->
+                    <div id="array-container" class="relative z-10 flex items-end justify-center gap-3 md:gap-5 w-full max-w-2xl min-h-[220px] pb-6">
+                        <!-- Array Bars will be generated dynamically here -->
+                    </div>
+
+                    <!-- Comparison Indicator Banner -->
+                    <div id="comparison-banner" class="relative z-10 mt-4 px-4 py-2 bg-slate-800/90 border border-slate-700/80 rounded-xl text-xs md:text-sm text-center text-slate-300 font-mono shadow-lg transition-all duration-300">
+                        กำลังเตรียมความพร้อมของชุดข้อมูล...
+                    </div>
+                </div>
+
+                <!-- Interactive Action Buttons Panel -->
+                <div id="controls-panel" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 backdrop-blur-md flex flex-wrap items-center justify-center gap-4">
+                    
+                    <!-- EXAM MODE CONTROLS -->
+                    <div id="exam-controls" class="flex flex-wrap items-center justify-center gap-3 w-full">
+                        <div class="text-center w-full mb-1">
+                            <span class="text-xs font-semibold text-amber-400 tracking-wider uppercase">
+                                <i class="fa-solid fa-hand-pointer mr-1"></i>วิเคราะห์คู่เปรียบเทียบปัจจุบัน: ควรทำการสลับ (Swap) หรือไม่?
+                            </span>
+                        </div>
+                        <button onclick="handleUserChoice(true)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-right-left"></i>
+                            <span>สลับตำแหน่ง (Swap)</span>
+                        </button>
+                        <button onclick="handleUserChoice(false)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-white font-bold text-sm border border-slate-600 shadow-lg active:scale-95 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>ไม่ต้องสลับ (No Swap)</span>
+                        </button>
+                    </div>
+
+                    <!-- ARCADE MODE CONTROLS -->
+                    <div id="arcade-controls" class="hidden flex-wrap items-center justify-center gap-3 w-full">
+                        <div class="text-center w-full mb-1">
+                            <span class="text-xs text-sky-400 font-medium">คลิกสองตัวเลขที่ติดกันเพื่อทำการ Swap เรียงลำดับจากน้อยไปมากให้เร็วที่สุด!</span>
+                        </div>
+                        <button onclick="resetCurrentGame()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>เริ่มเล่นใหม่
+                        </button>
+                    </div>
+
+                    <!-- VIZ MODE CONTROLS -->
+                    <div id="viz-controls" class="hidden flex-wrap items-center justify-center gap-3 w-full">
+                        <button id="viz-play-btn" onclick="toggleVizPlay()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center space-x-2">
+                            <i id="viz-play-icon" class="fa-solid fa-play"></i>
+                            <span id="viz-play-text">เริ่มทำงานอัตโนมัติ</span>
+                        </button>
+                        <button onclick="stepVizOnce()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 font-semibold text-sm transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-forward-step"></i>
+                            <span>ทำทีละ Step</span>
+                        </button>
+                        <div class="flex items-center space-x-2 ml-2">
+                            <span class="text-xs text-slate-400">ความเร็ว:</span>
+                            <input type="range" id="speed-slider" min="100" max="1500" value="600" class="w-24 accent-sky-500">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Right 1 Col: Dry-Run Exam Step Log & Realtime Feedback -->
+            <div class="flex flex-col gap-4">
+                
+                <!-- Feedback Box -->
+                <div id="feedback-card" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl min-h-[140px] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="feedback-badge" class="px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-400 text-xs font-semibold">
+                                คำแนะนำการตอบข้อสอบ
+                            </span>
+                            <span id="score-counter" class="text-xs text-amber-400 font-semibold hidden">
+                                คะแนนสะสม: <strong id="score-val">100</strong>
+                            </span>
+                        </div>
+                        <p id="feedback-text" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                            เลือกตัวเลือกเพื่อจำลองขั้นตอน Dry Run การตอบข้อสอบ ระบบจะประเมินผลและอธิบายเหตุผลตามหลักการของ Bubble Sort
+                        </p>
+                    </div>
+                    <div id="explanation-detail" class="mt-3 pt-3 border-t border-slate-800 text-xs font-mono text-sky-400/90">
+                        <!-- Technical explanation -->
+                    </div>
+                </div>
+
+                <!-- Step Trace History Log -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col h-[320px] shadow-xl">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-list-check text-sky-400 mr-2"></i>บันทึกขั้นตอน (Step-by-Step Trace)
+                        </span>
+                        <button onclick="clearTraceLog()" class="text-[11px] text-slate-500 hover:text-slate-300 transition">
+                            ล้างประวัติ
+                        </button>
+                    </div>
+                    
+                    <div id="trace-log" class="flex-1 overflow-y-auto pt-3 space-y-2 text-xs code-font">
+                        <div class="text-slate-500 italic text-center py-4">ยังไม่มีประวัติการทำงาน</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Lower Section: Exam Cheat Sheet & Key Concepts -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 backdrop-blur-sm">
+            <h3 class="font-bold text-sm text-slate-200 mb-3 flex items-center">
+                <i class="fa-solid fa-circle-info text-sky-400 mr-2"></i>สรุปประเด็นหลักสำหรับการเขียนตอบข้อสอบ (Exam Keywords Check)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+                    <div class="font-semibold text-sky-400 mb-1">1. Adjacent Pair Comparison</div>
+                    <p class="text-slate-400 leading-normal">เปรียบเทียบคู่ติดกันจากซ้ายไปขวา หากตำแหน่งซ้ายมากกว่าขวา ($A[j] > A[j+1]$) ให้ทำการ **Swap**</p>
+                </div>
+                <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+                    <div class="font-semibold text-amber-400 mb-1">2. Early Termination (Best Case)</div>
+                    <p class="text-slate-400 leading-normal">หากจบ Pass ใดแล้ว **Swapped = False** (ไม่มีการสลับเลย) ให้จบการทำงานทันที ทำให้ Best Case Time Complexity เป็น **$\mathcal{O}(n)$**</p>
+                </div>
+                <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+                    <div class="font-semibold text-indigo-400 mb-1">3. In-Place & Stability</div>
+                    <p class="text-slate-400 leading-normal">เป็น **In-place Sorting** ($\mathcal{O}(1)$ Space Complexity) และเป็น **Stable Sort** (ค่าที่เท่ากันจะไม่สลับตำแหน่งกัน)</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal: Study Guide for Exam -->
+    <div id="guide-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl relative">
+            <button onclick="closeGuideModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 class="text-xl font-bold text-sky-400 mb-4 flex items-center">
+                <i class="fa-solid fa-book-bookmark mr-2"></i>โครงสร้างการเขียนตอบข้อสอบ Bubble Sort
+            </h2>
+            <div class="space-y-4 text-xs md:text-sm text-slate-300 leading-relaxed">
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    <h4 class="font-bold text-amber-400 mb-2">เทคนิคการเขียนให้ได้คะแนนเต็ม:</h4>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                        <li>ระบุว่าเป็น **Comparison-based** และ **In-place Sorting**</li>
+                        <li>อธิบายคำว่า **Adjacent Pair Comparison** และการ **Swap**</li>
+                        <li>แสดงการไล่รอบ (Pass) ทีละคู่ให้ชัดเจน เช่น Pass 1: Compare (5,1) -> Swap</li>
+                        <li>สรุป **Swapped Flag** ในแต่ละรอบ หากไม่มีการสลับให้ระบุเรื่อง **Early Exit**</li>
+                        <li>ระบุ Time Complexity: Best Case = $\mathcal{O}(n)$, Worst/Avg Case = $\mathcal{O}(n^2)$</li>
+                    </ol>
+                </div>
+                <div class="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-xl">
+                    <div class="font-semibold text-indigo-300 mb-1">ตัวอย่าง Pseudocode ยอดนิยม:</div>
+                    <pre class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-emerald-400 overflow-x-auto">
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:
+            break
+    return arr</pre>
+                </div>
+            </div>
+            <div class="mt-6 text-right">
+                <button onclick="closeGuideModal()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white font-medium rounded-xl text-xs transition">
+                    เข้าใจแล้ว ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 py-3 text-center text-xs text-slate-500">
+        Bubble Sort Exam & Interactive Game Simulator &bull; สำหรับเตรียมสอบอัตนัย
+    </footer>
+
+    <script>
+        // Game & Sort State
+        let currentArray = [5, 1, 4, 2, 8];
+        let originalArray = [5, 1, 4, 2, 8];
+        let currentMode = 'exam'; // 'exam', 'arcade', 'viz'
+        
+        // Bubble Sort Pointer States
+        let passIndex = 0; // i
+        let compareIndex = 0; // j
+        let totalSwaps = 0;
+        let totalComparisons = 0;
+        let passSwappedFlag = false;
+        let isCompleted = false;
+
+        // Viz Control
+        let vizInterval = null;
+        let isVizPlaying = false;
+        let vizSpeed = 600;
+
+        // Score (Exam mode)
+        let examScore = 100;
+
+        // Audio Synth (Web Audio API)
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(freq, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log(e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+            }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Toggle active tab buttons
+            document.getElementById('mode-exam-btn').className = mode === 'exam' ? 'px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 bg-sky-600 text-white shadow-md' : 'px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-white';
+            document.getElementById('mode-arcade-btn').className = mode === 'arcade' ? 'px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 bg-sky-600 text-white shadow-md' : 'px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-white';
+            document.getElementById('mode-viz-btn').className = mode === 'viz' ? 'px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 bg-sky-600 text-white shadow-md' : 'px-3 py-1.5 rounded-lg transition-all flex items-center space-x-2 text-slate-400 hover:text-white';
+
+            // Toggle controls panels
+            document.getElementById('exam-controls').className = mode === 'exam' ? 'flex flex-wrap items-center justify-center gap-3 w-full' : 'hidden';
+            document.getElementById('arcade-controls').className = mode === 'arcade' ? 'flex flex-wrap items-center justify-center gap-3 w-full' : 'hidden';
+            document.getElementById('viz-controls').className = mode === 'viz' ? 'flex flex-wrap items-center justify-center gap-3 w-full' : 'hidden';
+
+            // Stop viz if running
+            stopViz();
+
+            // Reset current game
+            resetSortState();
+            
+            // Mode specific setup
+            if (mode === 'exam') {
+                document.getElementById('score-counter').classList.remove('hidden');
+                updateFeedback("โหมดฝึกสอบอัตนัย: ดูคู่เลขที่ไฮไลท์ แล้วเลือกว่าต้อง Swap หรือไม่เพื่อสะสมคะแนน!", "info");
+            } else if (mode === 'arcade') {
+                document.getElementById('score-counter').classList.add('hidden');
+                updateFeedback("โหมด Arcade: คลิกที่แท่งตัวเลขสองแท่งติดกันเพื่อทำการ Swap ด้วยตนเองจนกว่าจะเรียงลำดับถูกต้อง!", "info");
+            } else if (mode === 'viz') {
+                document.getElementById('score-counter').classList.add('hidden');
+                updateFeedback("โหมด Visualizer: กดเริ่มทำงานเพื่อสังเกตการทำงานของ Bubble Sort แบบ Step-by-step อัตโนมัติ", "info");
+            }
+
+            renderArray();
+        }
+
+        function loadPreset(arr) {
+            originalArray = [...arr];
+            resetSortState();
+        }
+
+        function generateRandomArray() {
+            const size = Math.floor(Math.random() * 3) + 5; // 5-7 elements
+            const arr = [];
+            for (let i = 0; i < size; i++) {
+                arr.push(Math.floor(Math.random() * 15) + 1);
+            }
+            originalArray = arr;
+            resetSortState();
+        }
+
+        function applyCustomArray() {
+            const input = document.getElementById('custom-array-input').value;
+            const parsed = input.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+            if (parsed.length >= 2 && parsed.length <= 10) {
+                originalArray = parsed;
+                resetSortState();
+            } else {
+                updateFeedback("กรุณาใส่ตัวเลขอย่างน้อย 2 - 10 ตัว คั่นด้วยเครื่องหมายจุลภาค (,) ", "error");
+            }
+        }
+
+        function resetSortState() {
+            stopViz();
+            currentArray = [...originalArray];
+            passIndex = 0;
+            compareIndex = 0;
+            totalSwaps = 0;
+            totalComparisons = 0;
+            passSwappedFlag = false;
+            isCompleted = false;
+            
+            updateStatsUI();
+            renderArray();
+            clearTraceLog();
+            addTraceLog(`เริ่มต้นด้วยชุดข้อมูล: [${currentArray.join(', ')}]`);
+        }
+
+        function resetCurrentGame() {
+            resetSortState();
+        }
+
+        function renderArray() {
+            const container = document.getElementById('array-container');
+            container.innerHTML = '';
+
+            const maxVal = Math.max(...currentArray, 1);
+            const n = currentArray.length;
+            const sortedBound = n - passIndex; // Elements at or after sortedBound are guaranteed sorted in standard bubble sort
+
+            currentArray.forEach((val, idx) => {
+                const heightPercent = Math.max((val / maxVal) * 100, 20);
+                
+                // Determine styling class
+                let barColorClass = 'bg-slate-700 text-slate-200 border-slate-600';
+                let isPointer = false;
+
+                if (isCompleted || idx >= sortedBound) {
+                    barColorClass = 'bg-gradient-to-t from-emerald-600 to-teal-400 text-white border-emerald-400 glow-sorted';
+                } else if (idx === compareIndex || idx === compareIndex + 1) {
+                    barColorClass = 'bg-gradient-to-t from-amber-600 to-yellow-400 text-slate-950 font-bold border-yellow-300 glow-active scale-105';
+                    isPointer = true;
+                }
+
+                const itemWrapper = document.createElement('div');
+                itemWrapper.className = 'flex flex-col items-center flex-1 h-full justify-end cursor-pointer group';
+                itemWrapper.onclick = () => handleTileClick(idx);
+
+                itemWrapper.innerHTML = `
+                    <div class="text-xs md:text-sm font-bold font-mono mb-1 text-slate-300 group-hover:text-sky-400 transition">
+                        ${val}
+                    </div>
+                    <div class="array-item w-full rounded-t-xl border-t border-x flex items-center justify-center text-xs font-bold transition-all duration-300 ${barColorClass}" style="height: ${heightPercent}%;">
+                        ${isPointer ? `<span class="text-[10px] uppercase font-mono tracking-tighter hidden sm:inline">${idx === compareIndex ? 'j' : 'j+1'}</span>` : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-mono mt-1">
+                        [${idx}]
+                    </div>
+                `;
+
+                container.appendChild(itemWrapper);
+            });
+
+            // Update banner text
+            const banner = document.getElementById('comparison-banner');
+            if (isCompleted) {
+                banner.className = "relative z-10 mt-4 px-4 py-2 bg-emerald-500/20 border border-emerald-500/50 rounded-xl text-xs md:text-sm text-center text-emerald-300 font-mono shadow-lg";
+                banner.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i>การเรียงลำดับเสร็จสมบูรณ์เรียบร้อย! (Sorted Array: [${currentArray.join(', ')}])`;
+            } else {
+                const valA = currentArray[compareIndex];
+                const valB = currentArray[compareIndex + 1];
+                banner.className = "relative z-10 mt-4 px-4 py-2 bg-slate-800/90 border border-slate-700/80 rounded-xl text-xs md:text-sm text-center text-slate-300 font-mono shadow-lg";
+                banner.innerHTML = `เปรียบเทียบตำแหน่ง <strong>[${compareIndex}]</strong> (${valA}) กับ <strong>[${compareIndex + 1}]</strong> (${valB})`;
+            }
+        }
+
+        function stepBubbleSort(userWantsSwap = null) {
+            if (isCompleted) return;
+
+            const n = currentArray.length;
+            const valA = currentArray[compareIndex];
+            const valB = currentArray[compareIndex + 1];
+            const shouldSwap = valA > valB;
+
+            totalComparisons++;
+            playSound(300 + compareIndex * 50, 0.1, 'sine');
+
+            let moveIsCorrect = true;
+
+            // Exam Mode validation check
+            if (userWantsSwap !== null) {
+                if (userWantsSwap === shouldSwap) {
+                    playSound(600, 0.15, 'triangle');
+                    updateFeedback(
+                        shouldSwap 
+                            ? `ถูกต้อง! ${valA} > ${valB} จึงต้องทำการ Swap สลับตำแหน่ง`
+                            : `ถูกต้อง! ${valA} <= ${valB} เรียงถูกแล้ว จึงไม่ต้องสลับ (No Swap)`,
+                        "success",
+                        `Pass ${passIndex + 1} | Comp (${valA}, ${valB})`
+                    );
+                } else {
+                    playSound(180, 0.25, 'sawtooth');
+                    examScore = Math.max(0, examScore - 10);
+                    document.getElementById('score-val').innerText = examScore;
+                    moveIsCorrect = false;
+                    updateFeedback(
+                        shouldSwap 
+                            ? `ผิดพลาด! เนื่องจาก ${valA} > ${valB} จึงต้องเลือก "สลับตำแหน่ง (Swap)"`
+                            : `ผิดพลาด! เนื่องจาก ${valA} <= ${valB} เรียงถูกต้องแล้ว ต้องเลือก "ไม่ต้องสลับ (No Swap)"`,
+                        "error",
+                        `ระวังข้อผิดพลาดในข้อสอบอัตนัย!`
+                    );
+                }
+            }
+
+            // Perform Swap if needed
+            if (shouldSwap) {
+                currentArray[compareIndex] = valB;
+                currentArray[compareIndex + 1] = valA;
+                totalSwaps++;
+                passSwappedFlag = true;
+                playSound(800, 0.2, 'square');
+                addTraceLog(`<span class="text-amber-400">Pass ${passIndex + 1}:</span> Swap (${valA}, ${valB}) &rArr; [${currentArray.join(', ')}]`);
+            } else {
+                addTraceLog(`<span class="text-slate-400">Pass ${passIndex + 1}:</span> Compare (${valA}, ${valB}) &rArr; No Swap`);
+            }
+
+            // Move pointer j forward
+            compareIndex++;
+
+            // End of current Pass (j reaches n - passIndex - 1)
+            if (compareIndex >= n - passIndex - 1) {
+                addTraceLog(`<strong class="text-sky-400">&check; จบ Pass ${passIndex + 1}:</strong> ค่าสูงสุดในรอบนี้ (${currentArray[n - passIndex - 1]}) ดันไปขวาสุดแล้ว`);
+
+                // Early Termination check (Best case optimization)
+                if (!passSwappedFlag) {
+                    isCompleted = true;
+                    addTraceLog(`<strong class="text-emerald-400">&star; Early Termination:</strong> ใน Pass นี้ไม่เกิดการ Swap เลย (Swapped Flag = False) ยุติการทำงานทันที!`);
+                    triggerWinEffects();
+                } else {
+                    passIndex++;
+                    compareIndex = 0;
+                    passSwappedFlag = false;
+
+                    // If passIndex reaches n - 1, full array is sorted
+                    if (passIndex >= n - 1) {
+                        isCompleted = true;
+                        triggerWinEffects();
+                    }
+                }
+            }
+
+            updateStatsUI();
+            renderArray();
+        }
+
+        function handleUserChoice(userSwap) {
+            if (isCompleted) {
+                updateFeedback("เรียงลำดับเสร็จสิ้นแล้ว! กรุณากดสุ่มชุดข้อมูลใหม่เพื่อเริ่มเล่นต่อ", "info");
+                return;
+            }
+            stepBubbleSort(userSwap);
+        }
+
+        function handleTileClick(idx) {
+            if (currentMode !== 'arcade' || isCompleted) return;
+
+            // Arcade Mode: User clicks adjacent elements to swap manually
+            if (idx === compareIndex || idx === compareIndex + 1) {
+                // Perform swap
+                const temp = currentArray[compareIndex];
+                currentArray[compareIndex] = currentArray[compareIndex + 1];
+                currentArray[compareIndex + 1] = temp;
+                totalSwaps++;
+                
+                playSound(600, 0.15, 'sine');
+                addTraceLog(`Arcade Swap: [${compareIndex}] & [${compareIndex+1}]`);
+
+                // Check if naturally sorted
+                if (checkIfSorted(currentArray)) {
+                    isCompleted = true;
+                    triggerWinEffects();
+                }
+                
+                updateStatsUI();
+                renderArray();
+            } else {
+                // Update active pointer to clicked element
+                if (idx < currentArray.length - 1) {
+                    compareIndex = idx;
+                    renderArray();
+                }
+            }
+        }
+
+        function checkIfSorted(arr) {
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] > arr[i + 1]) return false;
+            }
+            return true;
+        }
+
+        function toggleVizPlay() {
+            if (isVizPlaying) {
+                stopViz();
+            } else {
+                if (isCompleted) resetSortState();
+                isVizPlaying = true;
+                document.getElementById('viz-play-icon').className = 'fa-solid fa-pause';
+                document.getElementById('viz-play-text').innerText = 'หยุดชั่วคราว';
+                
+                vizSpeed = parseInt(document.getElementById('speed-slider').value);
+                vizInterval = setInterval(() => {
+                    if (isCompleted) {
+                        stopViz();
+                    } else {
+                        stepBubbleSort(null);
+                    }
+                }, 1600 - vizSpeed);
+            }
+        }
+
+        function stopViz() {
+            isVizPlaying = false;
+            if (vizInterval) clearInterval(vizInterval);
+            document.getElementById('viz-play-icon').className = 'fa-solid fa-play';
+            document.getElementById('viz-play-text').innerText = 'เริ่มทำงานอัตโนมัติ';
+        }
+
+        function stepVizOnce() {
+            stopViz();
+            stepBubbleSort(null);
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-pass').innerText = passIndex + 1;
+            document.getElementById('stat-swaps').innerText = totalSwaps;
+            document.getElementById('stat-comparisons').innerText = totalComparisons;
+            
+            const flagEl = document.getElementById('stat-flag');
+            flagEl.innerText = passSwappedFlag ? 'True' : 'False';
+            flagEl.className = passSwappedFlag ? 'text-emerald-400 font-bold ml-1' : 'text-slate-400 font-bold ml-1';
+        }
+
+        function updateFeedback(msg, type = 'info', detail = '') {
+            const fbText = document.getElementById('feedback-text');
+            const fbBadge = document.getElementById('feedback-badge');
+            const fbDetail = document.getElementById('explanation-detail');
+
+            fbText.innerText = msg;
+            fbDetail.innerText = detail;
+
+            if (type === 'success') {
+                fbBadge.className = 'px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold';
+                fbBadge.innerText = 'คำตอบถูกต้อง! (+10 คะแนน)';
+            } else if (type === 'error') {
+                fbBadge.className = 'px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold';
+                fbBadge.innerText = 'ตอบผิด (-10 คะแนน)';
+            } else {
+                fbBadge.className = 'px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs font-semibold';
+                fbBadge.innerText = 'คำแนะนำ';
+            }
+        }
+
+        function addTraceLog(htmlContent) {
+            const logBox = document.getElementById('trace-log');
+            if (logBox.children.length === 1 && logBox.children[0].classList.contains('italic')) {
+                logBox.innerHTML = '';
+            }
+            const entry = document.createElement('div');
+            entry.className = 'p-2 rounded bg-slate-950/80 border border-slate-800 text-slate-300 hover:border-slate-700 transition';
+            entry.innerHTML = htmlContent;
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearTraceLog() {
+            document.getElementById('trace-log').innerHTML = '<div class="text-slate-500 italic text-center py-4">ยังไม่มีประวัติการทำงาน</div>';
+        }
+
+        function triggerWinEffects() {
+            playSound(523.25, 0.1);
+            setTimeout(() => playSound(659.25, 0.1), 100);
+            setTimeout(() => playSound(783.99, 0.2), 200);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            updateFeedback(`ยินดีด้วย! เรียงลำดับข้อมูลสำเร็จทั้งหมดแล้ว ใช้การเปรียบเทียบทั้งสิ้น ${totalComparisons} ครั้ง และสลับ ${totalSwaps} ครั้ง`, "success", `Time Complexity รอบนี้ใกล้เคียง: ${totalSwaps === 0 ? 'O(n) - Best Case' : 'O(n²) - Average/Worst Case'}`);
+        }
+
+        function openGuideModal() {
+            document.getElementById('guide-modal').classList.remove('hidden');
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guide-modal').classList.add('hidden');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            resetSortState();
+        };
+    </script>
+</body>
+</html>
